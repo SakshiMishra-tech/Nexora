@@ -20,11 +20,18 @@ import {
   Settings,
   Shield,
   Heart,
+  Crown,
+  MoreHorizontal,
+  CheckCircle2,
+  Sparkles,
+  Smile,
+  ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import {
   fetchMyDatingProfile,
   upsertDatingProfile,
+  deleteDatingProfile,
   uploadDatingPhoto,
   deleteDatingPhoto,
 } from "@/services/dating.service";
@@ -279,8 +286,8 @@ export function CampusConnectProfile({ onBack, onSaveSuccess }: { onBack: () => 
   const [photos, setPhotos] = useState<string[]>([]);
   const [primaryPhoto, setPrimaryPhoto] = useState<string | null>(null);
 
-  const fileInputRef1 = useRef<HTMLInputElement>(null);
-  const fileInputRef2 = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadIndex, setUploadIndex] = useState<number>(0);
 
   useEffect(() => {
     if (!user) return;
@@ -293,6 +300,25 @@ export function CampusConnectProfile({ onBack, onSaveSuccess }: { onBack: () => 
           setForm(profileToForm(data));
           setPhotos(data.photos ?? []);
           setPrimaryPhoto(data.primary_photo ?? null);
+          
+          const photosArray = data.photos ?? [];
+          const isComplete = [
+            photosArray.length >= 3,
+            Boolean(data.name?.trim()),
+            Boolean(data.age),
+            Boolean(data.gender),
+            Boolean(data.interested_in),
+            Boolean(data.college?.trim()),
+            Boolean(data.campus?.trim()),
+            Boolean(data.department?.trim()),
+            Boolean(data.course?.trim()),
+            Boolean(data.year),
+            (data.bio?.trim().length ?? 0) >= 10,
+          ].every(Boolean);
+
+          if (isComplete) {
+            setStep(6);
+          }
         }
       })
       .catch(console.error)
@@ -306,6 +332,27 @@ export function CampusConnectProfile({ onBack, onSaveSuccess }: { onBack: () => 
   }, []);
 
   const handleNext = () => setStep((s) => s + 1);
+
+  const handleDeleteAccount = async () => {
+    if (!user) return;
+    const confirm = window.confirm("Are you sure you want to delete your Campus Connect profile? This action cannot be undone. It will not affect your main Nexora account.");
+    if (!confirm) return;
+    
+    setSaving(true);
+    try {
+      await deleteDatingProfile(user.id);
+      toast.success("Connect profile deleted successfully.");
+      setServerProfile(null);
+      setForm(emptyForm());
+      setPhotos([]);
+      setStep(1); // Revert to new user state
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to delete profile.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!user) return;
@@ -397,6 +444,82 @@ export function CampusConnectProfile({ onBack, onSaveSuccess }: { onBack: () => 
     }
   };
 
+  const toggleInterest = (opt: string) => {
+    if (form.interests.includes(opt)) set("interests", form.interests.filter(i => i !== opt));
+    else if (form.interests.length < 5) set("interests", [...form.interests, opt]);
+  };
+
+  const currentPhotos = photos.filter(Boolean).length;
+  const renderPhotoCards = () => {
+    const cards = [];
+    
+    // 1. Existing photos
+    photos.forEach((url, i) => {
+      const isPrimary = i === 0;
+      
+      cards.push(
+        <div key={`photo-${i}`} className="relative aspect-[3/4] w-full bg-muted rounded-[1.5rem] overflow-hidden group">
+           <img src={url} className="w-full h-full object-cover object-center" alt={isPrimary ? "Primary" : "Secondary"} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+           
+           {/* Top left badge */}
+           <div className="absolute top-3 left-3">
+             {isPrimary ? (
+               <span className="bg-primary text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1.5">
+                 <Crown className="w-3.5 h-3.5" /> Main
+               </span>
+             ) : (
+               <span className="bg-background text-primary text-xs font-bold px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1.5 border border-primary/20">
+                 <span className="w-1.5 h-1.5 bg-primary rounded-full"></span> Required
+               </span>
+             )}
+           </div>
+
+           {/* Top right options (ellipsis) */}
+           <div className="absolute top-3 right-3">
+             <button className="w-8 h-8 bg-black/40 hover:bg-black/60 rounded-full flex items-center justify-center text-white backdrop-blur-sm transition-colors">
+               <MoreHorizontal className="w-4 h-4" />
+             </button>
+           </div>
+
+           {/* Bottom right trash */}
+           <div className="absolute bottom-3 right-3">
+              <button onClick={() => removePhoto(i)} className="w-10 h-10 bg-black/40 hover:bg-black/60 rounded-full flex items-center justify-center text-white backdrop-blur-sm transition-colors shadow-sm">
+                <Trash2 className="w-4 h-4" />
+              </button>
+           </div>
+        </div>
+      );
+    });
+    
+    // 2. Required empty slots
+    for (let i = currentPhotos; i < 3; i++) {
+      cards.push(
+        <button key={`empty-req-${i}`} onClick={() => { setUploadIndex(photos.length); fileInputRef.current?.click(); }} className="relative aspect-[3/4] w-full bg-primary/5 rounded-[1.5rem] overflow-hidden border-2 border-dashed border-primary/30 hover:border-primary/50 transition-all duration-300 flex flex-col items-center justify-center text-foreground group">
+          <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4 text-primary group-hover:scale-110 transition-transform duration-300">
+            <Plus className="w-6 h-6" />
+          </div>
+          <span className="font-bold text-sm">Add photo</span>
+          <span className="font-bold text-[10px] uppercase tracking-widest mt-1 text-primary">
+            {i === 0 ? "Main" : "Required"}
+          </span>
+        </button>
+      );
+    }
+    
+    // 3. "Add More" card
+    cards.push(
+      <button key="add-more" onClick={() => { setUploadIndex(photos.length); fileInputRef.current?.click(); }} className="relative aspect-[3/4] w-full bg-primary/5 rounded-[1.5rem] overflow-hidden border-2 border-dashed border-primary/30 hover:border-primary/50 transition-all duration-300 flex flex-col items-center justify-center text-foreground group">
+        <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4 text-primary group-hover:scale-110 transition-transform duration-300">
+          <Plus className="w-6 h-6" />
+        </div>
+        <span className="font-bold text-sm">Add another photo</span>
+        <span className="text-xs mt-1 text-muted-foreground">Optional</span>
+      </button>
+    );
+
+    return cards;
+  };
+
   if (!user || loading) {
     return (
       <div className="h-screen w-full flex items-center justify-center bg-background">
@@ -454,68 +577,83 @@ export function CampusConnectProfile({ onBack, onSaveSuccess }: { onBack: () => 
 
   // --- Step 2: Photos ---
   if (step === 2) {
-    const requiredFilled = photos.filter(Boolean).length >= 2;
+    const requiredFilled = photos.filter(Boolean).length >= 3;
+
     return (
-      <div className="flex flex-col h-[100dvh] overflow-hidden bg-background w-full">
+      <div className="flex flex-col min-h-[100dvh] bg-background w-full">
          <WizardHeader currentStep={2} onBack={() => setStep(1)} />
-         <div className="flex flex-col lg:flex-row flex-1 overflow-hidden w-full max-w-[1400px] mx-auto px-6 lg:px-10 pb-6 gap-8">
-            <div className="w-full lg:w-[40%] xl:w-[35%] flex flex-col h-full py-2">
+         
+         <div className="flex flex-col lg:flex-row flex-1 w-full max-w-[1400px] mx-auto px-6 lg:px-10 pb-6 gap-8 xl:gap-12">
+            <div className="w-full lg:w-[35%] xl:w-[30%] flex flex-col py-4 lg:pr-4">
                <div className="shrink-0 mb-8">
-                 <h1 className="font-display font-black text-4xl lg:text-5xl tracking-tight mb-2">Show your world</h1>
-                 <p className="text-muted-foreground text-lg">Add at least two photos that feel like you. Your first photo is your main profile picture.</p>
-               </div>
-               <div className="flex-1 overflow-y-auto pr-4 space-y-6">
-                 {/* Photo 1 */}
-                 <div className="relative aspect-[3/4] w-full max-w-[280px] bg-muted rounded-3xl overflow-hidden border-2 border-border/50 group hover:border-primary/50 transition-colors">
-                    {photos[0] ? (
-                      <>
-                        <img src={photos[0]} className="w-full h-full object-cover" alt="Primary" />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                           <button onClick={() => removePhoto(0)} className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white shadow-xl hover:scale-110 transition-transform">
-                             <Trash2 className="w-5 h-5" />
-                           </button>
-                        </div>
-                      </>
-                    ) : (
-                      <button onClick={() => fileInputRef1.current?.click()} className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground hover:text-primary transition-colors">
-                        <div className="w-14 h-14 bg-background rounded-full shadow-sm flex items-center justify-center mb-3">
-                          <Plus className="w-6 h-6" />
-                        </div>
-                        <span className="font-bold text-sm">Main Photo <span className="text-red-500">*</span></span>
-                      </button>
-                    )}
-                    <input type="file" ref={fileInputRef1} hidden accept="image/*" onChange={(e) => { if (e.target.files?.[0]) uploadPhoto(e.target.files[0], 0); }} />
+                 <div className="inline-block px-3 py-1 bg-primary/10 text-primary text-xs font-bold rounded-full mb-4 uppercase tracking-wider">
+                   Photos
                  </div>
+                 <h1 className="font-display font-black text-4xl lg:text-5xl tracking-tight mb-4 text-foreground">
+                   Show your <span className="text-primary">world</span>
+                 </h1>
+                 <p className="text-muted-foreground text-lg mb-8">
+                   Add at least three photos that feel like you.<br className="hidden lg:block" />
+                   Your first photo is your main profile picture.
+                 </p>
                  
-                 {/* Photo 2 */}
-                 <div className="relative aspect-[3/4] w-full max-w-[280px] bg-muted rounded-3xl overflow-hidden border-2 border-border/50 group hover:border-primary/50 transition-colors">
-                    {photos[1] ? (
-                      <>
-                        <img src={photos[1]} className="w-full h-full object-cover" alt="Secondary" />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                           <button onClick={() => removePhoto(1)} className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center text-white shadow-xl hover:scale-110 transition-transform">
-                             <Trash2 className="w-5 h-5" />
-                           </button>
-                        </div>
-                      </>
-                    ) : (
-                      <button onClick={() => fileInputRef2.current?.click()} className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground hover:text-primary transition-colors">
-                        <div className="w-14 h-14 bg-background rounded-full shadow-sm flex items-center justify-center mb-3">
-                          <Plus className="w-6 h-6" />
-                        </div>
-                        <span className="font-bold text-sm">Second Photo <span className="text-red-500">*</span></span>
-                      </button>
-                    )}
-                    <input type="file" ref={fileInputRef2} hidden accept="image/*" onChange={(e) => { if (e.target.files?.[0]) uploadPhoto(e.target.files[0], 1); }} />
+                 <div className="space-y-6">
+                   <div className="flex items-start gap-4">
+                     <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+                       <Camera className="w-5 h-5" />
+                     </div>
+                     <div className="pt-1">
+                       <p className="text-foreground text-base">Your first photo is your <span className="font-bold">main profile picture</span></p>
+                     </div>
+                   </div>
+                   <div className="flex items-start gap-4">
+                     <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+                       <Sparkles className="w-5 h-5" />
+                     </div>
+                     <div className="pt-1">
+                       <p className="text-foreground text-base">Use <span className="font-bold">clear, recent photos</span><br className="hidden xl:block" />to get more matches.</p>
+                     </div>
+                   </div>
+                   <div className="flex items-start gap-4">
+                     <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+                       <Smile className="w-5 h-5" />
+                     </div>
+                     <div className="pt-1">
+                       <p className="text-foreground text-base">Show <span className="font-bold">different sides of your personality</span> — hobbies, travel, friends, campus life etc.</p>
+                     </div>
+                   </div>
                  </div>
                </div>
-               <div className="mt-auto pt-6 shrink-0">
-                  <button onClick={handleNext} disabled={!requiredFilled} className="w-full py-4 rounded-full bg-primary text-white font-bold hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/20 flex items-center justify-center gap-2 disabled:opacity-50">
-                     Next <ChevronRight className="w-4 h-4" />
+               
+               <div className="mt-auto pt-8 shrink-0">
+                  <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg mb-4 text-sm font-bold ${requiredFilled ? 'bg-green-500/10 text-green-600' : 'bg-green-500/10 text-green-600'}`}>
+                    <CheckCircle2 className="w-4 h-4" />
+                    3 photos required
+                  </div>
+                  <button onClick={handleNext} disabled={!requiredFilled} className="w-full py-4 rounded-full bg-primary text-primary-foreground font-bold hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:hover:scale-100 disabled:shadow-none text-lg">
+                     Next <ArrowRight className="w-5 h-5" />
                   </button>
                </div>
             </div>
+
+            <div className="w-full lg:w-[65%] xl:w-[70%] py-4 flex flex-col justify-center">
+               <div className="bg-card border border-border/50 shadow-xl rounded-[2rem] p-6 lg:p-8 xl:p-10 w-full">
+                 <div className="flex items-center justify-between mb-8">
+                   <h2 className="text-2xl font-bold text-foreground">Your photos</h2>
+                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-500/10 text-green-600 text-sm font-bold border border-green-500/20">
+                     <CheckCircle2 className="w-4 h-4" />
+                     {currentPhotos}/3 photos added
+                   </div>
+                 </div>
+                 
+                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 xl:gap-6 w-full">
+                   {renderPhotoCards()}
+                 </div>
+               </div>
+            </div>
          </div>
+         
+         <input type="file" ref={fileInputRef} hidden accept="image/*" onChange={(e) => { if (e.target.files?.[0]) uploadPhoto(e.target.files[0], uploadIndex); e.target.value = ''; }} />
       </div>
     );
   }
@@ -523,11 +661,6 @@ export function CampusConnectProfile({ onBack, onSaveSuccess }: { onBack: () => 
   // --- Step 3: Campus & Interests ---
   if (step === 3) {
     const requiredFilled = !!(form.college && form.campus && form.department && form.course && form.year) && form.interests.length > 0;
-    
-    const toggleInterest = (opt: string) => {
-      if (form.interests.includes(opt)) set("interests", form.interests.filter(i => i !== opt));
-      else if (form.interests.length < 5) set("interests", [...form.interests, opt]);
-    };
 
     return (
       <div className="flex flex-col h-[100dvh] overflow-hidden bg-background w-full">
@@ -723,6 +856,141 @@ export function CampusConnectProfile({ onBack, onSaveSuccess }: { onBack: () => 
                </div>
             </div>
          </div>
+      </div>
+    );
+  }
+
+  // --- Step 6: Saved Profile / Edit Mode ---
+  if (step === 6) {
+    const requiredFilled = !!(form.name && form.age && form.gender && form.interested_in && form.college && form.department && form.course && form.year && form.bio.trim().length >= 10 && photos.length >= 3);
+    return (
+      <div className="flex flex-col h-[100dvh] bg-background w-full overflow-hidden">
+         <div className="flex items-center justify-between px-6 lg:px-10 h-24 shrink-0 border-b border-border/50">
+           <button onClick={onBack} className="flex items-center gap-2 text-foreground/80 hover:text-foreground text-sm font-bold uppercase tracking-widest">
+              <ChevronLeft className="w-4 h-4" /> Back
+           </button>
+           <h1 className="font-display font-black text-2xl uppercase tracking-widest">My Profile</h1>
+           <button onClick={handleDeleteAccount} disabled={saving} className="flex items-center gap-2 text-red-500 hover:bg-red-500/10 hover:text-red-400 text-sm font-bold px-4 py-2 rounded-full transition-colors">
+              <Trash2 className="w-4 h-4" /> <span className="hidden md:inline">Delete Connect Account</span>
+           </button>
+         </div>
+
+         <div className="flex-1 overflow-y-auto p-6 lg:p-10 w-full max-w-4xl mx-auto space-y-12">
+            
+            <div className="space-y-6">
+              <h2 className="text-2xl font-black">Basic Info</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div>
+                   <FieldLabel required>First Name</FieldLabel>
+                   <TextInput value={form.name} onChange={(v: string) => set("name", v)} />
+                 </div>
+                 <div>
+                   <FieldLabel required>Age</FieldLabel>
+                   <TextInput type="number" value={form.age} onChange={(v: string) => set("age", v)} />
+                 </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div>
+                   <FieldLabel required>Gender</FieldLabel>
+                   <SelectInput value={form.gender} onChange={(v: string) => set("gender", v)} options={GENDER_OPTIONS} />
+                 </div>
+                 <div>
+                   <FieldLabel>Languages</FieldLabel>
+                   <TextInput value={form.languages} onChange={(v: string) => set("languages", v)} />
+                 </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-black">Your Photos</h2>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-500/10 text-green-600 text-sm font-bold border border-green-500/20">
+                  <CheckCircle2 className="w-4 h-4" />
+                  {photos.length}/3 photos added
+                </div>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 xl:gap-6 w-full">
+                 {renderPhotoCards()}
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <h2 className="text-2xl font-black">Campus Life</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div>
+                   <FieldLabel required>College / University</FieldLabel>
+                   <TextInput value={form.college} onChange={(v: string) => set("college", v)} />
+                 </div>
+                 <div>
+                   <FieldLabel>Campus</FieldLabel>
+                   <TextInput value={form.campus} onChange={(v: string) => set("campus", v)} />
+                 </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 <div>
+                   <FieldLabel required>Department</FieldLabel>
+                   <TextInput value={form.department} onChange={(v: string) => set("department", v)} />
+                 </div>
+                 <div>
+                   <FieldLabel required>Course / Major</FieldLabel>
+                   <TextInput value={form.course} onChange={(v: string) => set("course", v)} />
+                 </div>
+                 <div>
+                   <FieldLabel required>Year</FieldLabel>
+                   <SelectInput value={form.year} onChange={(v: string) => set("year", v)} options={YEAR_OPTIONS} />
+                 </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <h2 className="text-2xl font-black">Story & Interests</h2>
+              <div>
+                 <FieldLabel required>Bio (min 10 chars)</FieldLabel>
+                 <TextArea value={form.bio} onChange={(v: string) => set("bio", v)} />
+              </div>
+              <div>
+                 <FieldLabel>Interests</FieldLabel>
+                 <div className="flex flex-wrap gap-2 mt-2">
+                    {INTEREST_OPTIONS.map((opt) => {
+                      const active = form.interests.includes(opt);
+                      return (
+                        <button key={opt} type="button" onClick={() => toggleInterest(opt)} className={`rounded-full px-4 py-2 text-sm font-bold border-2 transition-all ${active ? 'border-primary bg-primary text-primary-foreground' : 'border-border/50 bg-muted/50 text-foreground hover:border-border'}`}>{opt}</button>
+                      );
+                    })}
+                 </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <h2 className="text-2xl font-black">Preferences & Privacy</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                 <div>
+                   <FieldLabel required>Interested In</FieldLabel>
+                   <SelectInput value={form.interested_in} onChange={(v: string) => set("interested_in", v)} options={INTERESTED_IN_OPTIONS} />
+                 </div>
+                 <div>
+                   <FieldLabel required>Min Age</FieldLabel>
+                   <TextInput type="number" value={form.age_preference_min} onChange={(v: string) => set("age_preference_min", v)} />
+                 </div>
+                 <div>
+                   <FieldLabel required>Max Age</FieldLabel>
+                   <TextInput type="number" value={form.age_preference_max} onChange={(v: string) => set("age_preference_max", v)} />
+                 </div>
+              </div>
+              <div className="space-y-3 pt-4">
+                 <PrivacyToggle label="Hide my department" checked={form.hide_department} onChange={(c: boolean) => set("hide_department", c)} />
+                 <PrivacyToggle label="Hide my course year" checked={form.hide_year} onChange={(c: boolean) => set("hide_year", c)} />
+                 <PrivacyToggle label="Pause discovery" description="You won't be shown to new people" checked={form.pause_discover} onChange={(c: boolean) => set("pause_discover", c)} />
+              </div>
+            </div>
+
+            <div className="pt-8 pb-12">
+               <button onClick={handleSave} disabled={!requiredFilled || saving} className="w-full py-4 rounded-full bg-primary text-white font-bold hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/20 flex items-center justify-center gap-2 disabled:opacity-50">
+                  {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Check className="w-5 h-5" /> Save Changes</>}
+               </button>
+            </div>
+         </div>
+         <input type="file" ref={fileInputRef} hidden accept="image/*" onChange={(e) => { if (e.target.files?.[0]) uploadPhoto(e.target.files[0], uploadIndex); e.target.value = ''; }} />
       </div>
     );
   }

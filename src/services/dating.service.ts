@@ -12,6 +12,14 @@ import type { DatingProfile, DatingMatch } from "@/types/dating";
  * Fetch the authenticated user's dating profile.
  * Returns null when no row exists yet (first-time user).
  */
+export async function deleteDatingProfile(userId: string): Promise<void> {
+  const { error } = await supabase
+    .from("dating_profiles")
+    .delete()
+    .eq("id", userId);
+  if (error) throw error;
+}
+
 export async function fetchMyDatingProfile(
   userId: string,
 ): Promise<DatingProfile | null> {

@@ -19,7 +19,7 @@ import {
 } from "@/components/dating/MegaMenu";
 import {
   Compass, Heart, PlayCircle, ShieldAlert, HelpCircle, User,
-  ArrowLeft, Menu, X, ChevronDown,
+  ArrowLeft, Menu, X, ChevronDown, MapPin, Bell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -40,21 +40,6 @@ interface DashboardProps {
 
 export function CampusConnectDashboard({ onExit, onNavigate, initialTab = "discover" }: DashboardProps) {
   const [activeTab, setActiveTab] = useState<Tab>(initialTab as Tab);
-  const [openMega, setOpenMega] = useState<MegaMenuId>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const closeMega = useCallback(() => setOpenMega(null), []);
-
-  const handleMegaToggle = (id: MegaMenuId) => {
-    setOpenMega((prev) => (prev === id ? null : id));
-    setMobileMenuOpen(false);
-  };
-
-  const navigateTo = (tab: Tab) => {
-    setActiveTab(tab);
-    setOpenMega(null);
-    setMobileMenuOpen(false);
-  };
 
   const renderContent = () => {
     switch (activeTab) {
@@ -65,161 +50,76 @@ export function CampusConnectDashboard({ onExit, onNavigate, initialTab = "disco
     }
   };
 
+  const navItems = ["Discover", "Likes", "Matches", "Chat", "Calls", "Stories", "Safety", "Support"];
+
   return (
-    <div className="flex h-[100dvh] w-full flex-col bg-background overflow-hidden">
-
+    <div className="flex flex-col h-[100dvh] w-full bg-background overflow-hidden">
       {/* ── Top Navbar ─────────────────────────────────────────── */}
-      <header className="shrink-0 border-b border-border bg-card/95 backdrop-blur-md z-40 sticky top-0">
-        <div className="flex items-center justify-between h-14 px-4 md:px-6 max-w-screen-2xl mx-auto">
-
-          {/* Left: Back + Brand */}
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50 shrink-0">
+        <div className="max-w-[1600px] mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
+          
+          {/* Left: Branding */}
           <div className="flex items-center gap-3">
             <button
               onClick={onExit}
-              className="flex items-center justify-center h-8 w-8 rounded-full hover:bg-muted transition-colors"
+              className="flex items-center justify-center h-9 w-9 rounded-full hover:bg-muted transition-colors"
               aria-label="Back to Nexora"
             >
-              <ArrowLeft className="w-4 h-4 text-muted-foreground" />
+              <ArrowLeft className="w-5 h-5 text-foreground" />
             </button>
-            <span className="font-display font-black text-base tracking-tight uppercase text-foreground select-none">
-              NEXORA <span className="font-light text-muted-foreground">CONNECT</span>
-            </span>
+            <div className="font-display font-black tracking-tight text-lg text-primary flex items-center gap-2">
+              <Compass className="w-5 h-5" />
+              NEXORA <span className="font-light text-muted-foreground hidden sm:inline">CONNECT</span>
+            </div>
           </div>
 
-          {/* Center: Nav links (desktop) */}
-          <nav className="hidden md:flex items-center gap-0.5" aria-label="Campus Connect navigation">
-
-            {/* Discover — direct navigate */}
-            <button
-              onClick={() => navigateTo("discover")}
-              className={cn(
-                "px-4 py-1.5 rounded-full text-sm font-semibold transition-all",
-                activeTab === "discover" && openMega === null
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              )}
-            >
-              Discover
-            </button>
-
-            {/* Likes & Matches, Stories — mega menu triggers */}
-            {(["likes", "stories"] as const).map((id) => {
-              const labels = { likes: "Likes & Matches", stories: "Stories" };
-              const isOpen = openMega === id;
-              return (
-                <button
-                  key={id}
-                  onClick={() => handleMegaToggle(id)}
-                  aria-expanded={isOpen}
-                  className={cn(
-                    "flex items-center gap-1 px-4 py-1.5 rounded-full text-sm font-semibold transition-all",
-                    isOpen
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  )}
-                >
-                  {labels[id]}
-                  <ChevronDown className={cn("w-3 h-3 transition-transform", isOpen && "rotate-180")} />
-                </button>
-              );
-            })}
-
-            {/* Safety & Support — standalone navigate */}
-            {(["safety", "support"] as const).map((id) => {
-              const labels = { safety: "Safety", support: "Support" };
-              return (
-                <button
-                  key={id}
-                  onClick={() => onNavigate?.(id)}
-                  className="px-4 py-1.5 rounded-full text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
-                >
-                  {labels[id]}
-                </button>
-              );
-            })}
+          {/* Center: Navigation (Desktop) */}
+          <nav className="hidden xl:flex items-center gap-1 bg-muted/40 p-1 rounded-2xl border border-border/50">
+            {navItems.map(item => (
+              <button
+                key={item}
+                onClick={() => {
+                  if (item.toLowerCase() === "discover" || item.toLowerCase() === "likes" || item.toLowerCase() === "stories") {
+                    setActiveTab(item.toLowerCase() as Tab);
+                  } else if (item.toLowerCase() === "safety" || item.toLowerCase() === "support") {
+                    onNavigate?.(item.toLowerCase() as any);
+                  }
+                }}
+                className={cn(
+                  "px-5 py-2 rounded-xl text-sm font-bold transition-all",
+                  activeTab === item.toLowerCase()
+                    ? "bg-background text-primary shadow-sm"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                )}
+              >
+                {item}
+              </button>
+            ))}
           </nav>
 
-          {/* Right: My Profile + Mobile hamburger */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onNavigate?.("profile")}
-              className="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold transition-all border bg-foreground text-background border-foreground hover:opacity-90"
-            >
-              <User className="w-3.5 h-3.5" />
-              My Profile
+          {/* Right: Actions */}
+          <div className="flex items-center gap-3">
+            <button className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/50 hover:bg-muted border border-transparent hover:border-border/50 transition-all text-sm font-bold text-foreground">
+              <MapPin className="w-4 h-4 text-primary" />
+              <span>Campus Area</span>
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground ml-1" />
             </button>
-
-            <button
-              onClick={() => { setMobileMenuOpen(!mobileMenuOpen); setOpenMega(null); }}
-              className="md:hidden flex items-center justify-center h-8 w-8 rounded-full hover:bg-muted transition-colors"
-              aria-label="Open menu"
+            <button className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors relative">
+              <Bell className="w-5 h-5 text-foreground" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-background" />
+            </button>
+            <button 
+              onClick={() => onNavigate?.("profile")}
+              className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 cursor-pointer hover:bg-primary/20 transition-colors"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <User className="w-5 h-5 text-primary" />
             </button>
           </div>
         </div>
-
-        {/* Mobile dropdown */}
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border bg-card">
-            <div className="flex flex-col py-2 px-2">
-              {(
-                [
-                  { id: "discover" as Tab, label: "Discover",        icon: Compass,     hasMega: false, isStandalone: false },
-                  { id: "likes" as Tab,    label: "Likes & Matches", icon: Heart,       hasMega: true,  isStandalone: false },
-                  { id: "stories" as Tab,  label: "Stories",         icon: PlayCircle,  hasMega: true,  isStandalone: false },
-                  { id: "safety",          label: "Safety",          icon: ShieldAlert, hasMega: false, isStandalone: true },
-                  { id: "support",         label: "Support",         icon: HelpCircle,  hasMega: false, isStandalone: true },
-                  { id: "profile",         label: "My Profile",      icon: User,        hasMega: false, isStandalone: true },
-                ]
-              ).map(({ id, label, icon: Icon, hasMega, isStandalone }) => (
-                <button
-                  key={id}
-                  onClick={() => {
-                    if (isStandalone) {
-                      onNavigate?.(id as "safety" | "support" | "profile");
-                    } else if (hasMega) {
-                      handleMegaToggle(id as MegaMenuId);
-                    } else {
-                      navigateTo(id as Tab);
-                    }
-                  }}
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-colors",
-                    activeTab === id && !hasMega && !isStandalone
-                      ? "bg-primary/10 text-primary"
-                      : "text-foreground hover:bg-muted"
-                  )}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span className="flex-1 text-left">{label}</span>
-                  {hasMega && <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </header>
 
-      {/* ── Mega Menus ─────────────────────────────────────────── */}
-
-      <MegaMenu
-        isOpen={openMega === "likes"}
-        onClose={closeMega}
-        title="Explore Likes & Matches"
-        subtitle="See who is interested, discover mutual connections, and turn a shared interest into a conversation."
-        features={LIKES_FEATURES}
-      />
-      <MegaMenu
-        isOpen={openMega === "stories"}
-        onClose={closeMega}
-        title="Explore Stories"
-        subtitle="Share moments from campus life and discover what is happening across the Nexora community."
-        features={STORIES_FEATURES}
-      />
-
       {/* ── Page Content ──────────────────────────────────────── */}
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto w-full relative">
         {renderContent()}
       </main>
     </div>

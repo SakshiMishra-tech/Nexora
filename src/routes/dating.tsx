@@ -6,7 +6,7 @@ import { CampusConnectDashboard } from "@/components/dating/CampusConnectDashboa
 import { CampusConnectSafety } from "@/components/dating/CampusConnectSafety";
 import { CampusConnectSupport } from "@/components/dating/CampusConnectSupport";
 import { CampusConnectProfile } from "@/components/CampusConnectProfile";
-import { ArrowRight, ShieldCheck, Lock, EyeOff, Play, ChevronLeft } from "lucide-react";
+import { ArrowRight, ShieldCheck, Lock, EyeOff, Play, ChevronLeft, User } from "lucide-react";
 import student1 from "@/assets/student-1.jpg";
 import student2 from "@/assets/student-2.jpg";
 import student3 from "@/assets/student-3.jpg";
@@ -34,6 +34,35 @@ function DatingRoute() {
   const [previousView, setPreviousView] = useState<"landing" | "dashboard">("landing");
   const [initialTab, setInitialTab] = useState<string>("discover");
   const [profileLoading, setProfileLoading] = useState(false);
+  
+  const [hasProfile, setHasProfile] = useState<boolean>(false);
+  const [profileAvatar, setProfileAvatar] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user) {
+      fetchMyDatingProfile(user.id).then(data => {
+        const photos = data?.photos ?? [];
+        const isComplete = data && [
+          photos.length >= 3,
+          Boolean(data.name?.trim()),
+          Boolean(data.age),
+          Boolean(data.gender),
+          Boolean(data.interested_in),
+          Boolean(data.college?.trim()),
+          Boolean(data.campus?.trim()),
+          Boolean(data.department?.trim()),
+          Boolean(data.course?.trim()),
+          Boolean(data.year),
+          (data.bio?.trim().length ?? 0) >= 10,
+        ].every(Boolean);
+        
+        setHasProfile(!!isComplete);
+        if (photos.length > 0) {
+          setProfileAvatar(photos[0]);
+        }
+      }).catch(() => {});
+    }
+  }, [user]);
 
   const goBack = () => setView(previousView);
 
@@ -118,8 +147,8 @@ function DatingRoute() {
         <CampusConnectProfile 
           onBack={goBack} 
           onSaveSuccess={() => {
-            setInitialTab("discover");
-            setView("dashboard");
+            setHasProfile(true);
+            setView("landing");
           }}
         />
       </ModuleAccessBoundary>
@@ -133,12 +162,24 @@ function DatingRoute() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
         </div>
       )}
-      <CampusConnectPremiumLanding onGetStarted={handleGetStarted} />
+      <CampusConnectPremiumLanding 
+        onGetStarted={handleGetStarted} 
+        hasProfile={hasProfile}
+        profileAvatar={profileAvatar}
+      />
     </ModuleAccessBoundary>
   );
 }
 
-function CampusConnectPremiumLanding({ onGetStarted }: { onGetStarted: (tab?: string) => void }) {
+function CampusConnectPremiumLanding({ 
+  onGetStarted, 
+  hasProfile, 
+  profileAvatar 
+}: { 
+  onGetStarted: (tab?: string) => void,
+  hasProfile?: boolean,
+  profileAvatar?: string | null
+}) {
   const { user } = useAuth();
   const [openMega, setOpenMega] = useState<"discover" | "likes" | "stories" | null>(null);
   
@@ -193,15 +234,30 @@ function CampusConnectPremiumLanding({ onGetStarted }: { onGetStarted: (tab?: st
           ))}
         </div>
 
-        <button 
-          onClick={() => onGetStarted("profile")}
-          className="group relative overflow-hidden bg-foreground text-background px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-widest transition-transform hover:scale-105 shadow-xl"
-        >
-          <span className="relative z-10 flex items-center gap-2">
-            My Profile
-            <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
-          </span>
-        </button>
+        {hasProfile ? (
+          <button 
+            onClick={() => onGetStarted("profile")}
+            className="w-10 h-10 rounded-full overflow-hidden border-2 border-border/50 hover:border-primary transition-colors hover:scale-105 shadow-xl bg-muted shrink-0"
+          >
+            {profileAvatar ? (
+              <img src={profileAvatar} alt="Profile" className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-primary text-primary-foreground">
+                <User className="w-5 h-5" />
+              </div>
+            )}
+          </button>
+        ) : (
+          <button 
+            onClick={() => onGetStarted("profile")}
+            className="group relative overflow-hidden bg-foreground text-background px-6 py-2.5 rounded-full font-bold text-xs uppercase tracking-widest transition-transform hover:scale-105 shadow-xl"
+          >
+            <span className="relative z-10 flex items-center gap-2">
+              My Profile
+              <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+            </span>
+          </button>
+        )}
       </nav>
 
       {/* ── Hero: Cinematic & Immersive ── */}

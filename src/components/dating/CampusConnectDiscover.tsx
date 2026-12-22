@@ -9,139 +9,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-// --- Subcomponents ---
-
-function TopNav() {
-  const navItems = ["Discover", "Likes", "Matches", "Chat", "Calls"];
-  
-  return (
-    <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border/50">
-      <div className="max-w-[1600px] mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Left: Branding */}
-        <div className="flex items-center gap-3">
-          <button className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-muted transition-colors">
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </button>
-          <div className="font-display font-black tracking-tight text-lg text-primary flex items-center gap-2">
-            <Compass className="w-5 h-5" />
-            NEXORA CONNECT
-          </div>
-        </div>
-
-        {/* Center: Navigation (Desktop) */}
-        <div className="hidden md:flex items-center gap-1 bg-muted/30 p-1 rounded-2xl border border-border/50">
-          {navItems.map(item => (
-            <button
-              key={item}
-              className={`px-5 py-2 rounded-xl text-sm font-bold transition-all ${
-                item === "Discover" 
-                  ? "bg-background text-primary shadow-sm" 
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
-        {/* Right: User Actions */}
-        <div className="flex items-center gap-3">
-          <button className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl bg-muted/50 hover:bg-muted border border-transparent hover:border-border/50 transition-all text-sm font-bold text-foreground">
-            <MapPin className="w-4 h-4 text-primary" />
-            <span>Campus Area</span>
-            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground ml-1" />
-          </button>
-          <button className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted transition-colors relative">
-            <Bell className="w-5 h-5 text-foreground" />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-background" />
-          </button>
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center border border-primary/20 cursor-pointer">
-            <User className="w-5 h-5 text-primary" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function LocationPanel() {
-  return (
-    <div className="bg-card rounded-3xl p-5 border border-border/50 shadow-sm mb-6">
-      <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4">Location Settings</h3>
-      
-      <div className="space-y-4">
-        <div>
-          <label className="text-xs font-bold text-muted-foreground mb-1.5 block">My location</label>
-          <button className="w-full flex items-center gap-3 px-3 py-2.5 bg-muted/50 hover:bg-muted rounded-xl transition-colors text-left border border-transparent hover:border-border/50">
-            <Navigation className="w-4 h-4 text-primary" />
-            <span className="text-sm font-bold text-foreground flex-1">Use current location</span>
-          </button>
-        </div>
-
-        <div>
-          <label className="text-xs font-bold text-muted-foreground mb-1.5 block">Looking in</label>
-          <div className="relative">
-            <MapPin className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <input 
-              type="text" 
-              placeholder="Search area..." 
-              className="w-full bg-muted/50 border border-border/50 rounded-xl py-2.5 pl-9 pr-3 text-sm font-medium focus:outline-none focus:border-primary transition-colors"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="text-xs font-bold text-muted-foreground mb-2 block">Maximum distance</label>
-          <div className="flex gap-2">
-            {["5km", "10km", "25km", "50km"].map((dist, i) => (
-              <button 
-                key={dist}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
-                  i === 1 ? 'border-primary bg-primary/5 text-primary' : 'border-border/50 bg-background text-muted-foreground hover:bg-muted'
-                }`}
-              >
-                {dist}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function QuickActions() {
-  const actions = [
-    { icon: Heart, label: "Likes", count: 12 },
-    { icon: CheckCircle, label: "Matches", count: 4 },
-    { icon: MessageCircle, label: "Chat", count: 3 },
-    { icon: Phone, label: "Calls", count: 0 },
-  ];
-
-  return (
-    <div className="bg-card rounded-3xl p-5 border border-border/50 shadow-sm mb-6">
-      <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-4">Quick Actions</h3>
-      <div className="space-y-1">
-        {actions.map((action) => (
-          <button key={action.label} className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-muted transition-colors group">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-muted group-hover:bg-background flex items-center justify-center transition-colors">
-                <action.icon className="w-4 h-4 text-foreground" />
-              </div>
-              <span className="text-sm font-bold text-foreground">{action.label}</span>
-            </div>
-            {action.count > 0 && (
-              <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
-                {action.count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // --- Main Discover Component ---
 
 export function CampusConnectDiscover() {
@@ -218,53 +85,60 @@ export function CampusConnectDiscover() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <TopNav />
-      
       <div className="flex-1 flex max-w-[1600px] mx-auto w-full">
         {/* Main Content Area */}
-        <main className="flex-1 px-4 lg:px-8 py-8 min-w-0">
+        <main className="flex-1 px-4 lg:px-8 py-4 lg:py-6 min-w-0">
           
           {/* Header & Search */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
             <div>
-              <h1 className="font-display font-black text-4xl text-foreground tracking-tight mb-2">Discover People</h1>
-              <p className="text-muted-foreground text-lg">Meet students from your campus and nearby communities.</p>
+              <h1 className="font-display font-black text-2xl lg:text-3xl text-foreground tracking-tight mb-1">Discover People</h1>
+              <p className="text-muted-foreground text-sm lg:text-base">Meet people you may genuinely connect with.</p>
             </div>
-            <div className="w-full md:w-80 relative shrink-0">
-              <Search className="w-5 h-5 text-muted-foreground absolute left-4 top-1/2 -translate-y-1/2" />
-              <input 
-                type="text" 
-                placeholder="Search by name, college..." 
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-card border-2 border-border/50 rounded-2xl py-3 pl-12 pr-4 text-foreground font-medium focus:outline-none focus:border-primary transition-all shadow-sm"
-              />
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+              <div className="relative w-full sm:w-64">
+                <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+                <input 
+                  type="text" 
+                  placeholder="Search name, college..." 
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-card border border-border rounded-xl py-2 pl-9 pr-3 text-sm text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                />
+              </div>
+              <div className="relative w-full sm:w-40 group">
+                <MapPin className="w-4 h-4 text-primary absolute left-3 top-1/2 -translate-y-1/2" />
+                <select className="w-full bg-muted/30 hover:bg-muted border border-border rounded-xl py-2 pl-9 pr-8 text-sm font-semibold text-foreground appearance-none cursor-pointer transition-all focus:outline-none focus:ring-1 focus:ring-primary">
+                  <option value="current">Current Area</option>
+                  <option value="campus">Campus Area</option>
+                  <option value="select">Select Area...</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
           </div>
 
           {/* Filter Bar */}
-          <div className="flex flex-col gap-4 mb-8">
-            <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
-              <button className="shrink-0 flex items-center gap-2 px-4 py-2 bg-muted rounded-xl text-sm font-bold text-foreground hover:bg-muted/80 transition-colors border border-border/50">
-                <SlidersHorizontal className="w-4 h-4" />
-                Filters
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 mb-6 scrollbar-hide">
+            <button className="shrink-0 flex items-center gap-1.5 px-4 py-1.5 bg-card hover:bg-muted border border-border shadow-sm rounded-full text-xs font-bold text-foreground transition-all">
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              Filters
+            </button>
+            <div className="w-px h-5 bg-border mx-1 shrink-0" />
+            
+            {filterCategories.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-bold transition-all border ${
+                  selectedCategory === cat 
+                    ? "bg-foreground text-background border-foreground" 
+                    : "bg-card text-muted-foreground hover:text-foreground border-border hover:border-border/80"
+                }`}
+              >
+                {cat}
               </button>
-              <div className="w-px h-6 bg-border mx-1 shrink-0" />
-              
-              {filterCategories.map(cat => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`shrink-0 px-5 py-2 rounded-xl text-sm font-bold transition-all border ${
-                    selectedCategory === cat 
-                      ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20" 
-                      : "bg-card text-muted-foreground hover:text-foreground border-border/50 hover:border-border"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
 
           {/* Profile Grid */}
@@ -273,20 +147,25 @@ export function CampusConnectDiscover() {
               <Loader2 className="w-10 h-10 animate-spin text-primary" />
             </div>
           ) : filteredProfiles.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-border rounded-3xl bg-card/50">
-              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
-                <Compass className="w-8 h-8 text-muted-foreground" />
+            <div className="flex flex-col items-center justify-center py-12 text-center max-w-sm mx-auto w-full bg-card border border-border rounded-2xl shadow-sm px-6">
+              <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                <Compass className="w-5 h-5 text-primary" />
               </div>
-              <h3 className="text-xl font-black text-foreground mb-2">You're all caught up!</h3>
-              <p className="text-muted-foreground max-w-sm">New people will appear here as they join your discovery area. Check back later or expand your distance filters.</p>
+              <h3 className="text-lg font-bold text-foreground mb-2">You're all caught up</h3>
+              <p className="text-sm text-muted-foreground mb-5">
+                New people will appear here as they join your discovery area.
+              </p>
+              <button className="px-5 py-2 bg-muted hover:bg-muted/80 text-foreground text-sm font-bold rounded-xl transition-colors">
+                Adjust area
+              </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {filteredProfiles.map(profile => {
                 const isOnline = isRecentlyActive(profile.updated_at);
                 
                 return (
-                  <div key={profile.id} className="relative aspect-[3/4] rounded-[2rem] overflow-hidden group border border-border shadow-sm hover:shadow-xl transition-all cursor-pointer bg-card">
+                  <div key={profile.id} className="relative aspect-[3/4] rounded-3xl overflow-hidden group shadow-sm hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 bg-card/50 cursor-pointer">
                     {/* Background Image */}
                     {profile.primary_photo ? (
                       <img src={profile.primary_photo} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt={profile.name} onClick={() => setSelectedProfile(profile)} />
@@ -296,58 +175,87 @@ export function CampusConnectDiscover() {
                       </div>
                     )}
                     
-                    {/* Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/5 pointer-events-none" />
+                    {/* Gradient Overlay for legibility */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
                     
                     {/* Top Status */}
                     {isOnline && (
-                      <div className="absolute top-4 left-4 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-2 border border-white/10">
-                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                      <div className="absolute top-4 left-4 bg-black/30 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-2 border border-white/10 shadow-sm">
+                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.8)]" />
                         <span className="text-white text-[10px] font-bold uppercase tracking-wider">Recently Active</span>
                       </div>
                     )}
                     
                     {/* Bottom Content */}
-                    <div className="absolute bottom-0 left-0 right-0 p-5 flex flex-col justify-end">
-                      <div onClick={() => setSelectedProfile(profile)}>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="text-white font-black text-2xl drop-shadow-sm">{profile.name}, {profile.age}</h3>
+                    <div className="absolute inset-x-0 bottom-0 p-6 flex flex-col justify-end pointer-events-none">
+                      <div className="pointer-events-auto" onClick={() => setSelectedProfile(profile)}>
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <h3 className="text-white font-black text-3xl tracking-tight drop-shadow-md">{profile.name}<span className="font-normal text-white/80">, {profile.age}</span></h3>
                         </div>
                         
-                        {(profile.college || profile.campus) && (
-                          <p className="text-white/90 text-sm font-medium flex items-center gap-1.5 mb-3 drop-shadow-sm">
-                            <GraduationCap className="w-4 h-4 opacity-80" />
-                            <span className="truncate">{profile.course ? `${profile.course} • ` : ''}{profile.campus || profile.college}</span>
-                          </p>
+                        {(profile.college || profile.campus || (profile.course && !profile.hide_course)) && (
+                          <div className="flex flex-col gap-1 mb-4">
+                            {(profile.course && !profile.hide_course) && (
+                              <p className="text-white/90 text-sm font-medium flex items-center gap-2 drop-shadow-md">
+                                <GraduationCap className="w-4 h-4 opacity-70" />
+                                <span className="truncate">{profile.course}</span>
+                              </p>
+                            )}
+                            {(profile.college || profile.campus) && (
+                              <p className="text-white/80 text-sm flex items-center gap-2 drop-shadow-md">
+                                <MapPin className="w-4 h-4 opacity-70" />
+                                <span className="truncate">{profile.campus || profile.college}</span>
+                              </p>
+                            )}
+                          </div>
                         )}
                         
-                        <div className="flex flex-wrap gap-1.5 mb-5">
-                          {profile.interests?.slice(0, 3).map(i => (
-                            <span key={i} className="px-2.5 py-1 bg-white/20 backdrop-blur-md border border-white/20 rounded-full text-white text-[10px] font-bold uppercase tracking-wider">
-                              {i}
-                            </span>
-                          ))}
-                          {profile.interests && profile.interests.length > 3 && (
-                            <span className="px-2.5 py-1 bg-white/10 backdrop-blur-md border border-white/10 rounded-full text-white/80 text-[10px] font-bold uppercase tracking-wider">
-                              +{profile.interests.length - 3}
-                            </span>
-                          )}
-                        </div>
+                        {profile.bio && (
+                          <p className="text-white/80 text-sm line-clamp-2 mb-4 drop-shadow-md leading-relaxed font-medium">
+                            {profile.bio}
+                          </p>
+                        )}
+
+                        {profile.interests && profile.interests.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mb-4">
+                            {profile.interests.slice(0, 3).map(i => (
+                              <span key={i} className="px-2 py-0.5 bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 rounded-full text-white text-[10px] font-bold tracking-wide transition-colors">
+                                {i}
+                              </span>
+                            ))}
+                            {profile.interests.length > 3 && (
+                              <span className="px-2 py-0.5 bg-black/20 backdrop-blur-md border border-white/10 rounded-full text-white/70 text-[10px] font-bold tracking-wide">
+                                +{profile.interests.length - 3}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                       
                       {/* Action Buttons */}
-                      <div className="flex items-center gap-3 mt-auto">
+                      <div className="flex items-center gap-2 mt-2 pointer-events-auto">
                         <button 
                           onClick={(e) => { e.stopPropagation(); handleSwipe(profile.id, 'pass'); }} 
-                          className="flex-1 h-12 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center transition-colors text-white border border-white/10"
+                          className="w-12 h-12 shrink-0 bg-black/20 hover:bg-black/40 backdrop-blur-md rounded-full flex items-center justify-center transition-all text-white border border-white/10 hover:scale-105 active:scale-95 group/btn"
+                          aria-label="Pass"
                         >
-                          <X className="w-5 h-5" />
+                          <X className="w-5 h-5 group-hover/btn:text-red-400 transition-colors" />
                         </button>
                         <button 
                           onClick={(e) => { e.stopPropagation(); handleSwipe(profile.id, 'like'); }} 
-                          className="flex-[2] h-12 bg-primary hover:bg-primary/90 rounded-2xl flex items-center justify-center transition-all hover:scale-[1.02] active:scale-[0.98] text-white shadow-lg shadow-primary/30 border border-primary/50"
+                          className="flex-1 h-12 bg-primary hover:bg-primary/90 rounded-full flex items-center justify-center transition-all hover:scale-[1.02] active:scale-[0.98] text-white shadow-lg shadow-primary/20 border border-primary/50 group/btn"
                         >
-                          <Heart className="w-5 h-5 fill-current" />
+                          <Heart className="w-5 h-5 fill-current group-hover/btn:scale-110 transition-transform duration-300" />
+                        </button>
+                        <button 
+                          onClick={(e) => { 
+                            e.stopPropagation(); 
+                            toast.success(`Saved ${profile.name}`);
+                          }} 
+                          className="w-12 h-12 shrink-0 bg-black/20 hover:bg-black/40 backdrop-blur-md rounded-full flex items-center justify-center transition-all text-white border border-white/10 hover:scale-105 active:scale-95 group/btn"
+                          aria-label="Save"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="group-hover/btn:text-yellow-400 transition-colors" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                         </button>
                       </div>
                     </div>
@@ -357,21 +265,6 @@ export function CampusConnectDiscover() {
             </div>
           )}
         </main>
-
-        {/* Right Sidebar (Desktop) */}
-        <aside className="hidden xl:block w-[340px] shrink-0 border-l border-border/50 p-6 bg-background/50">
-          <LocationPanel />
-          <QuickActions />
-          
-          <div className="bg-gradient-to-br from-indigo-500/10 to-purple-500/10 rounded-3xl p-5 border border-indigo-500/20 relative overflow-hidden">
-            <div className="absolute -right-4 -top-4 w-24 h-24 bg-indigo-500/20 blur-2xl rounded-full" />
-            <h3 className="text-base font-black text-foreground mb-2 relative z-10">Campus Events</h3>
-            <p className="text-sm text-muted-foreground mb-4 relative z-10">Meet people IRL at verified campus events this week.</p>
-            <button className="w-full py-2.5 bg-background border border-border rounded-xl text-sm font-bold shadow-sm hover:shadow transition-shadow relative z-10">
-              Browse Events
-            </button>
-          </div>
-        </aside>
       </div>
 
       {/* --- Profile Details Modal --- */}
